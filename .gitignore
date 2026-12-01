@@ -28,3 +28,10 @@ Thumbs.db
 
 # Exclude Olist dataset CSV files
 data/*.csv
+
+# Database backup files
+*.dump
+
+# Local AI coding assistant files
+.agents/
+skills-lock.json

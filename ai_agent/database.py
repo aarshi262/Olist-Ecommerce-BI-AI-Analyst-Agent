@@ -1,4 +1,3 @@
-
 import os
 import psycopg2
 from dotenv import load_dotenv
@@ -14,9 +13,9 @@ def get_db_connection():
         database=os.getenv("DB_NAME", "").strip(),
         user=os.getenv("DB_USER", "").strip(),
         password=os.getenv("DB_PASSWORD", "").strip(),
-        sslmode="require"
+        sslmode="require",
+        options=os.getenv("DB_OPTIONS", "").strip()
     )
-
 
 
 def get_late_delivery_percentage():
@@ -67,6 +66,7 @@ def get_database_columns():
         connection.close()
 
 
+
 def get_business_metrics():
     connection = get_db_connection()
 
@@ -94,6 +94,8 @@ def get_business_metrics():
             GROUP BY oi.order_id
         )
         SELECT
+            (SELECT COUNT(*) FROM public.orders) AS total_orders,
+
             COUNT(*) AS total_delivered_orders,
 
             COUNT(*) FILTER (
@@ -125,11 +127,12 @@ def get_business_metrics():
         result = cursor.fetchone()
 
         return {
-            "total_delivered_orders": result[0],
-            "late_orders": result[1],
-            "average_delivery_days": float(result[2]) if result[2] is not None else None,
-            "average_freight_per_order": float(result[3]) if result[3] is not None else None,
-            "average_review_score": float(result[4]) if result[4] is not None else None
+            "total_orders": result[0],
+            "total_delivered_orders": result[1],
+            "late_orders": result[2],
+            "average_delivery_days": float(result[3]) if result[3] is not None else None,
+            "average_freight_per_order": float(result[4]) if result[4] is not None else None,
+            "average_review_score": float(result[5]) if result[5] is not None else None
         }
 
     finally:
@@ -381,6 +384,46 @@ def get_delivery_review_analysis():
                 "average_review_score": float(row[2]),
                 "low_rated_reviews": row[3],
                 "low_rating_percentage": float(row[4])
+            }
+            for row in results
+        ]
+
+    finally:
+        connection.close()
+
+
+def get_category_revenue_analysis():
+    connection = get_db_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        query = """
+        SELECT
+            COALESCE(
+                t.product_category_name_english,
+                p.product_category_name,
+                'Unknown'
+            ) AS category,
+            ROUND(SUM(oi.price)::numeric, 2) AS total_revenue
+        FROM public.order_items oi
+        JOIN public.products p
+            ON oi.product_id = p.product_id
+        LEFT JOIN public.category_translation t
+            ON p.product_category_name =
+               t.product_category_name
+        GROUP BY category
+        ORDER BY total_revenue DESC
+        LIMIT 10;
+        """
+
+        cursor.execute(query)
+        results = cursor.fetchall()
+
+        return [
+            {
+                "category": row[0],
+                "total_revenue": float(row[1])
             }
             for row in results
         ]
