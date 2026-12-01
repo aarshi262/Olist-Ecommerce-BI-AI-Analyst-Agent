@@ -257,3 +257,22 @@ This project demonstrates practical implementation of data analytics, SQL, Pytho
 By combining traditional Business Intelligence with an AI-powered Analyst Agent, the project provides a way to explore e-commerce performance, retrieve database-backed insights, and generate actionable business recommendations.
 
 **Project Status:** Core data analytics, PostgreSQL integration, Power BI dashboard, FastAPI backend, and local Ollama-based AI Analyst Agent implemented and functionally tested.
+
+## Live Deployment
+
+The Olist E-Commerce BI & AI Analyst Agent is deployed
+on Render using the free web service.
+
+- **Live API:** https://olist-ecommerce-bi-ai-analyst-agent.onrender.com
+- **API Documentation:** https://olist-ecommerce-bi-ai-analyst-agent.onrender.com/docs
+- **Health Check:** https://olist-ecommerce-bi-ai-analyst-agent.onrender.com/health
+
+### Deployment Verification
+
+- FastAPI deployment: Successful
+- Neon PostgreSQL connection: Verified
+- Database-backed chat API: Tested
+- Overall business performance analysis: Verified
+
+Note: The deployed version currently uses database-backed
+responses. The local Ollama model is not hosted in the cloud.
